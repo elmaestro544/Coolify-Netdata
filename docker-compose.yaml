@@ -1,0 +1,30 @@
+version: '3.7'
+services:
+  netdata:
+    image: netdata/netdata:v1.47.4
+    container_name: netdata
+    ports:
+      - "19999:19999"   # Netdata web UI
+    restart: unless-stopped
+    cap_add:
+      - SYS_PTRACE
+    security_opt:
+      - apparmor=unconfined
+    volumes:
+      - ./netdata/config:/etc/netdata
+      - netdata_lib:/var/lib/netdata
+      - netdata_cache:/var/cache/netdata
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /etc/os-release:/host/etc/os-release:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    environment:
+      - DOCKER_HOST=unix:///var/run/docker.sock
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:19999"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+volumes:
+  netdata_lib:
+  netdata_cache:
